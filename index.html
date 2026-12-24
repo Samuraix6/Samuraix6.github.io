@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amir Alamer — Gameplay Programmer &amp; Narrative Designer</title>
+<meta name="description" content="Portfolio of Amir Alamer — Gameplay Programmer and Narrative Designer building interactive worlds in Unity (C#) and Ren'Py. Featuring Clown Taxi, SPOOK!, Mis.Ters Planet, and Second Rebirth.">
+<link rel="icon" type="image/png" href="media/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  --void: #07070a;
+  --surface: #0e0e13;
+  --surface-2: #15151d;
+  --surface-3: #1c1c26;
+  --line: rgba(244, 241, 234, 0.11);
+  --line-strong: rgba(244, 241, 234, 0.22);
+  --ink: #f4f1ea;
+  --ink-soft: #d2cec5;
+  --mute: #94908a;
+  --crimson: #c60a11;
+  --crimson-bright: #e31b23;
+  --crimson-glow: rgba(198, 10, 17, 0.26);
+  --crimson-soft: rgba(198, 10, 17, 0.13);
+  --paper: #ebe7de;
+  --paper-2: #e0dbd0;
+  --paper-ink: #111116;
+  --paper-mute: #575450;
+  --paper-line: rgba(17, 17, 22, 0.14);
+  --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; background: var(--void); }
+body {
+  margin: 0;
+  background: var(--void);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+a { color: inherit; }
+img, video { max-width: 100%; display: block; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--crimson-bright); outline-offset: 3px; }
+
+/* Subtle atmospheric celestial vignette */
+.bg-aura {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(62rem 36rem at 82% -6%, rgba(198, 10, 17, 0.10), transparent 62%),
+    radial-gradient(48rem 32rem at 12% 18%, rgba(244, 241, 234, 0.03), transparent 65%);
+}
+
+/* Crimson reading progress ribbon */
+.progress-ribbon {
+  position: fixed; top: 0; left: 0; height: 2px; width: 0%;
+  background: linear-gradient(90deg, var(--crimson), var(--crimson-bright));
+  box-shadow: 0 0 12px var(--crimson-glow);
+  z-index: 60;
+  transition: width 80ms linear;
+}
+
+.wrap {
+  position: relative; z-index: 1;
+  max-width: 1240px; margin: 0 auto;
+  padding-inline: clamp(18px, 3.2vw, 36px);
+}
+.mono { font-family: var(--mono); }
+.serif { font-family: var(--serif); }
+
+/* Signature crimson bookmark ribbon tab */
+.bookmark-tab {
+  display: inline-block; width: 12px; height: 22px; flex-shrink: 0;
+  background: linear-gradient(180deg, var(--crimson-bright), var(--crimson));
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+  box-shadow: 0 4px 14px var(--crimson-glow);
+}
+
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--mono); font-size: 11.5px; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--mute); margin: 0;
+}
+.eyebrow .star { color: var(--crimson-bright); font-size: 13px; line-height: 1; }
+.eyebrow .code-tag { color: var(--ink-soft); opacity: .8; }
+
+/* Sticky Editorial Header */
+.top {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(7, 7, 10, 0.86);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+.top .wrap {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; min-height: 68px;
+}
+.brand {
+  display: inline-flex; align-items: center; gap: 12px;
+  text-decoration: none;
+}
+.brand img {
+  width: 38px; height: 38px; object-fit: contain;
+  filter: drop-shadow(0 0 12px rgba(198, 10, 17, 0.28));
+  transition: transform .3s ease;
+}
+.brand:hover img { transform: scale(1.06); }
+.brand-text { display: flex; flex-direction: column; line-height: 1.05; }
+.brand-name {
+  font-family: var(--serif); font-weight: 700; font-size: 20px;
+  letter-spacing: .04em; color: var(--ink);
+}
+.brand-sub {
+  font-family: var(--mono); font-size: 10px; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--mute); margin-top: 2px;
+}
+
+.nav { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.nav a {
+  font-family: var(--mono); font-size: 11.5px; letter-spacing: .1em;
+  text-transform: uppercase; text-decoration: none; color: var(--mute);
+  padding: 7px 11px; border-radius: 4px; transition: color .2s, background .2s;
+}
+.nav a:hover { color: var(--ink); background: var(--surface-2); }
+.nav a.cv-link {
+  color: var(--ink); border: 1px solid var(--line-strong);
+  margin-left: 6px;
+}
+.nav a.cv-link:hover { border-color: var(--ink); background: var(--surface-2); }
+.nav a.gh {
+  position: relative;
+  color: #fff; background: var(--crimson); font-weight: 600;
+  border: 1px solid var(--crimson-bright);
+  box-shadow: 0 4px 18px var(--crimson-glow);
+}
+.nav a.gh:hover { background: var(--crimson-bright); }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: 9px; text-decoration: none;
+  font-family: var(--mono); font-size: 12px; letter-spacing: .11em;
+  text-transform: uppercase; font-weight: 600;
+  padding: 13px 20px; border-radius: 4px;
+  border: 1px solid var(--line-strong); background: transparent; color: var(--ink);
+  transition: transform .18s ease, background .2s, border-color .2s, box-shadow .2s;
+}
+.btn:hover { border-color: var(--ink); background: rgba(244, 241, 234, 0.06); transform: translateY(-1px); }
+.btn.crimson {
+  background: var(--crimson); border-color: var(--crimson-bright); color: #fff;
+  box-shadow: 0 8px 26px var(--crimson-glow);
+}
+.btn.crimson:hover { background: var(--crimson-bright); border-color: #ff3841; }
+.btn.ghost-dark {
+  border-color: var(--paper-line); color: var(--paper-ink);
+}
+.btn.ghost-dark:hover { border-color: var(--paper-ink); background: rgba(17,17,22,0.06); }
+
+/* HERO */
+.hero {
+  position: relative;
+  padding-block: clamp(44px, 6.5vw, 84px) clamp(40px, 5vw, 68px);
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, .82fr);
+  gap: clamp(32px, 5vw, 64px);
+  align-items: center;
+}
+.hero-lockup {
+  display: flex; align-items: center; gap: 18px; margin-bottom: 18px;
+}
+.hero-emblem {
+  position: relative; width: 78px; height: 78px; flex-shrink: 0;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(198,10,17,0.16) 0%, rgba(14,14,19,0.9) 68%);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 0 40px rgba(198,10,17,0.18);
+}
+.hero-emblem img { width: 58px; height: 58px; object-fit: contain; }
+
+.hero h1 {
+  font-family: var(--serif); font-weight: 700;
+  font-size: clamp(3.3rem, 7.6vw, 6.4rem);
+  line-height: 0.92; letter-spacing: -0.02em;
+  margin: 0 0 18px; color: var(--ink);
+}
+.hero h1 .italic-accent {
+  display: block; font-style: italic; font-weight: 500;
+  font-size: clamp(1.55rem, 3.1vw, 2.55rem);
+  line-height: 1.25; letter-spacing: 0.005em;
+  color: var(--ink-soft); margin-top: 12px;
+}
+.hero h1 .italic-accent em {
+  color: var(--ink); font-style: italic;
+  border-bottom: 2px solid var(--crimson);
+  padding-bottom: 2px;
+}
+.hero .lede {
+  font-size: clamp(1rem, 1.35vw, 1.12rem);
+  color: var(--ink-soft); max-width: 39em;
+  margin: 0 0 28px; text-wrap: pretty;
+}
+.hero .lede strong { color: var(--ink); font-weight: 600; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+/* Hero Dual-Craft Widget: Live Narrative-Code Bridge */
+.craft-widget {
+  position: relative;
+  border: 1px solid var(--line-strong);
+  background: linear-gradient(180deg, #111118 0%, #0b0b10 100%);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.65);
+}
+.craft-widget::before {
+  content: ""; position: absolute; top: 0; left: 24px; width: 14px; height: 24px;
+  background: linear-gradient(180deg, var(--crimson-bright), var(--crimson));
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+  z-index: 2;
+}
+.craft-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 18px 12px 48px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255,255,255,0.02);
+  font-family: var(--mono); font-size: 11px; color: var(--mute);
+}
+.craft-top .live-dot {
+  display: inline-flex; align-items: center; gap: 6px; color: var(--ink-soft);
+}
+.craft-top .live-dot::before {
+  content: ""; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--crimson-bright); box-shadow: 0 0 10px var(--crimson-bright);
+}
+.craft-body { padding: 18px 20px 20px; display: grid; gap: 14px; }
+.craft-label {
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--mute);
+}
+.craft-tiers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.tier-btn {
+  padding: 7px 6px; border-radius: 4px;
+  border: 1px solid var(--line); background: var(--surface-2);
+  font-family: var(--mono); font-size: 11px; color: var(--mute);
+  transition: all .18s ease; text-align: center;
+}
+.tier-btn:hover { border-color: var(--line-strong); color: var(--ink); }
+.tier-btn.on {
+  background: var(--crimson); border-color: var(--crimson-bright);
+  color: #fff; font-weight: 600; box-shadow: 0 4px 14px var(--crimson-glow);
+}
+
+.craft-modes { display: flex; gap: 6px; }
+.mode-btn {
+  flex: 1; padding: 6px 8px; border-radius: 4px;
+  border: 1px solid var(--line); background: transparent;
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--mute); transition: all .18s;
+}
+.mode-btn:hover { color: var(--ink); border-color: var(--line-strong); }
+.mode-btn.on { background: rgba(244,241,234,0.10); color: var(--ink); border-color: var(--ink-soft); }
+
+.dialogue-card {
+  position: relative;
+  padding: 16px 18px; border-radius: 6px;
+  background: #08080c; border: 1px solid var(--line);
+  border-left: 3px solid var(--crimson-bright);
+}
+.dialogue-speaker {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 6px;
+}
+.dialogue-speaker b {
+  font-family: var(--serif); font-size: 18px; font-weight: 700; color: var(--ink);
+}
+.dialogue-speaker span {
+  font-family: var(--mono); font-size: 10.5px; color: var(--crimson-bright);
+  letter-spacing: .08em; text-transform: uppercase;
+}
+.dialogue-quote {
+  margin: 0; font-family: var(--serif); font-style: italic;
+  font-size: 19px; line-height: 1.4; color: var(--ink);
+  min-height: 3.1em;
+}
+.code-trace {
+  margin: 0; padding: 12px 14px; border-radius: 5px;
+  background: #060609; border: 1px solid var(--line);
+  font-family: var(--mono); font-size: 11.5px; line-height: 1.65;
+  color: var(--ink-soft); overflow-x: auto;
+}
+.code-trace .kw { color: #ff6b72; }
+.code-trace .ty { color: #e5d8b8; }
+.code-trace .st { color: #a7d7b8; }
+.code-trace .cm { color: #6e6c69; }
+
+/* 4-Chapter Index Strip */
+.chapter-strip {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px; margin-top: clamp(36px, 5vw, 56px);
+}
+.ch-card {
+  position: relative; display: flex; flex-direction: column;
+  text-decoration: none; border-radius: 6px; overflow: hidden;
+  border: 1px solid var(--line); background: var(--surface);
+  transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+.ch-card:hover {
+  transform: translateY(-4px); border-color: var(--line-strong);
+  box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+}
+.ch-card.featured { border-color: rgba(198,10,17,0.55); }
+.ch-card.featured:hover { border-color: var(--crimson-bright); box-shadow: 0 18px 42px var(--crimson-glow); }
+.ch-thumb { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #0a0a0e; }
+.ch-thumb img {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: transform .5s ease, filter .3s ease;
+}
+.ch-card:hover .ch-thumb img { transform: scale(1.05); }
+.ch-thumb.vn-art {
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  padding: 18px; text-align: center;
+  background:
+    radial-gradient(circle at 50% 35%, rgba(198,10,17,0.22), transparent 65%),
+    linear-gradient(145deg, #121016 0%, #07070a 100%);
+}
+.ch-thumb.vn-art .vn-monogram {
+  font-family: var(--serif); font-size: 32px; font-style: italic; font-weight: 600;
+  color: var(--ink); letter-spacing: .04em; line-height: 1;
+}
+.ch-thumb.vn-art .vn-sub {
+  font-family: var(--mono); font-size: 10px; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--crimson-bright); margin-top: 8px;
+}
+.ch-badge {
+  position: absolute; top: 10px; left: 10px;
+  font-family: var(--mono); font-size: 10px; font-weight: 600;
+  letter-spacing: .12em; text-transform: uppercase;
+  padding: 3px 8px; border-radius: 3px;
+  background: rgba(7,7,10,0.82); color: var(--ink);
+  border: 1px solid var(--line-strong); backdrop-filter: blur(6px);
+}
+.ch-badge.new { background: var(--crimson); border-color: var(--crimson-bright); color: #fff; }
+.ch-card-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.ch-num {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--crimson-bright);
+}
+.ch-card h2 {
+  margin: 0; font-family: var(--serif); font-size: 1.45rem;
+  font-weight: 700; line-height: 1.1; color: var(--ink);
+}
+.ch-card p { margin: 0; font-size: 13.5px; color: var(--mute); line-height: 1.45; }
+.ch-go {
+  margin-top: auto; padding-top: 8px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--ink-soft);
+}
+.ch-card:hover .ch-go { color: var(--crimson-bright); }
+
+/* Divider with Logo Star */
+.chapter-divider {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: clamp(22px, 3vw, 34px);
+}
+.chapter-divider .rule { flex: 1; height: 1px; background: var(--line); }
+.chapter-divider .mark {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--mono); font-size: 11.5px; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--mute);
+}
+.chapter-divider .mark b { color: var(--crimson-bright); font-weight: 700; }
+
+/* PROJECT SECTIONS */
+.proj {
+  position: relative;
+  padding-block: clamp(64px, 8vw, 108px);
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 68px;
+}
+.proj-head {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: clamp(24px, 5vw, 64px); align-items: end;
+  margin-bottom: clamp(28px, 4vw, 44px);
+}
+.proj h2.title {
+  font-family: var(--serif); font-weight: 700;
+  font-size: clamp(2.8rem, 6.2vw, 5.1rem);
+  line-height: 0.94; letter-spacing: -0.02em;
+  margin: 10px 0 0; color: var(--ink);
+}
+.proj h2.title .accent-dot { color: var(--crimson-bright); }
+.proj .sum {
+  margin: 0; font-size: 1.05rem; color: var(--ink-soft);
+  max-width: 38em; text-wrap: pretty;
+}
+.roles { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 18px; }
+.role {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .07em;
+  text-transform: uppercase; padding: 4px 10px;
+  border: 1px solid var(--line-strong); border-radius: 3px;
+  color: var(--ink-soft); background: rgba(255,255,255,0.02);
+}
+.role.me {
+  background: var(--crimson); color: #fff;
+  border-color: var(--crimson-bright); font-weight: 600;
+}
+
+/* CLOWN TAXI CINEMA GALLERY */
+.gallery-stage {
+  display: grid; grid-template-columns: minmax(0, 1.68fr) minmax(0, .82fr);
+  gap: 20px; align-items: start;
+}
+.cinema-frame {
+  position: relative; border-radius: 8px; overflow: hidden;
+  border: 1px solid var(--line-strong); background: #050507;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+}
+.cinema-main {
+  position: relative; aspect-ratio: 16 / 9; overflow: hidden; cursor: zoom-in;
+}
+.cinema-main img {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: opacity .25s ease, transform .5s ease;
+}
+.cinema-main:hover img { transform: scale(1.015); }
+.cinema-controls {
+  position: absolute; inset: 0; pointer-events: none;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px;
+}
+.gal-arrow {
+  pointer-events: auto;
+  width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid rgba(244,241,234,0.28);
+  background: rgba(7,7,10,0.72); color: #fff;
+  backdrop-filter: blur(8px);
+  display: grid; place-items: center; font-size: 18px;
+  transition: background .2s, border-color .2s;
+}
+.gal-arrow:hover { background: var(--crimson); border-color: var(--crimson-bright); }
+.zoom-pill {
+  position: absolute; bottom: 14px; right: 14px; pointer-events: auto;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+  padding: 6px 11px; border-radius: 4px;
+  background: rgba(7,7,10,0.78); color: var(--ink);
+  border: 1px solid var(--line-strong); backdrop-filter: blur(8px);
+}
+.zoom-pill:hover { border-color: var(--crimson-bright); color: #fff; }
+
+.cinema-caption {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+  padding: 14px 18px; background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+.cinema-caption h3 {
+  margin: 0 0 3px; font-family: var(--serif); font-size: 1.35rem; font-weight: 700;
+}
+.cinema-caption p { margin: 0; font-size: 13.5px; color: var(--mute); }
+.cinema-counter {
+  font-family: var(--mono); font-size: 12px; color: var(--crimson-bright);
+  white-space: nowrap; padding-top: 4px;
+}
+
+.shot-list {
+  display: flex; flex-direction: column; gap: 7px;
+  max-height: 35rem; overflow-y: auto; padding-right: 4px;
+  scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
+}
+.shot-btn {
+  display: grid; grid-template-columns: 98px minmax(0, 1fr); gap: 12px;
+  align-items: center; text-align: left; width: 100%;
+  padding: 8px; border-radius: 6px;
+  border: 1px solid transparent; background: transparent;
+  transition: background .18s, border-color .18s;
+}
+.shot-btn:hover { background: var(--surface); }
+.shot-btn.on { background: var(--surface-2); border-color: var(--crimson); }
+.shot-btn img {
+  width: 98px; aspect-ratio: 16 / 9; object-fit: cover;
+  border-radius: 4px; border: 1px solid var(--line);
+}
+.shot-tag {
+  font-family: var(--mono); font-size: 10px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--crimson-bright);
+}
+.shot-btn h4 { margin: 2px 0 2px; font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.25; }
+.shot-btn p { margin: 0; font-size: 12.5px; color: var(--mute); line-height: 1.35; }
+
+/* SYSTEMS GRID */
+.systems {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+  gap: 24px 28px; margin-top: clamp(36px, 5vw, 58px);
+}
+.sys {
+  position: relative;
+  border-top: 1px solid var(--line-strong);
+  padding-top: 16px;
+}
+.sys::before {
+  content: ""; position: absolute; top: -1px; left: 0; width: 32px; height: 2px;
+  background: var(--crimson-bright);
+}
+.sys-file {
+  font-family: var(--mono); font-size: 11px; color: var(--crimson-bright);
+  margin-bottom: 5px; display: block;
+}
+.sys h3 {
+  margin: 0 0 8px; font-family: var(--serif); font-size: 1.45rem;
+  font-weight: 700; line-height: 1.15;
+}
+.sys p { margin: 0; font-size: 14.5px; color: var(--mute); }
+.sys p b { color: var(--ink); font-weight: 600; }
+
+/* TABBED CODE ARCHITECTURE INSPECTOR */
+.code-showcase {
+  margin-top: clamp(36px, 5vw, 56px);
+  border: 1px solid var(--line-strong); border-radius: 8px;
+  background: var(--surface); overflow: hidden;
+}
+.code-tabs {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 8px;
+  padding: 10px 14px; border-bottom: 1px solid var(--line);
+  background: #0a0a0f;
+}
+.code-tab-group { display: flex; flex-wrap: wrap; gap: 6px; }
+.code-tab {
+  font-family: var(--mono); font-size: 11.5px; padding: 6px 12px;
+  border-radius: 4px; border: 1px solid transparent; background: transparent;
+  color: var(--mute); transition: all .15s;
+}
+.code-tab:hover { color: var(--ink); background: var(--surface-2); }
+.code-tab.on {
+  color: #fff; background: var(--crimson-soft);
+  border-color: var(--crimson);
+}
+.code-note { font-family: var(--mono); font-size: 11px; color: var(--mute); }
+.code-split {
+  display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  gap: 0;
+}
+.code-explain {
+  padding: 22px 24px; border-right: 1px solid var(--line);
+  display: flex; flex-direction: column; justify-content: center; gap: 10px;
+}
+.code-explain h3 {
+  margin: 0; font-family: var(--serif); font-size: 1.65rem; font-weight: 700; line-height: 1.15;
+}
+.code-explain p { margin: 0; font-size: 14.5px; color: var(--ink-soft); }
+.code-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.code-pills span {
+  font-family: var(--mono); font-size: 10.5px; padding: 3px 8px;
+  border-radius: 3px; border: 1px solid var(--line); color: var(--mute);
+}
+pre.code {
+  margin: 0; padding: 20px 22px; background: #07070b;
+  font-family: var(--mono); font-size: 12.5px; line-height: 1.7;
+  overflow-x: auto; color: var(--ink-soft);
+}
+pre.code .k { color: #ff6b72; }
+pre.code .t { color: #e8d5a8; }
+pre.code .s { color: #9fd8b5; }
+pre.code .c { color: #706d68; }
+
+/* VIDEO SCRUBBER STAGE (SPOOK & MIS.TERS PLANET) */
+.stage-grid {
+  display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+  gap: 20px; align-items: start;
+}
+.player {
+  background: #000; border-radius: 8px; overflow: hidden;
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+}
+.player video { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #000; }
+.now {
+  display: flex; justify-content: space-between; gap: 12px;
+  margin-top: 14px; font-family: var(--mono); font-size: 12px;
+  color: var(--mute); flex-wrap: wrap;
+}
+.now b { color: var(--ink); font-weight: 600; }
+.now .t { color: var(--crimson-bright); }
+.tl { position: relative; height: 40px; margin-top: 6px; touch-action: manipulation; }
+.tl .rail {
+  position: absolute; left: 0; right: 0; top: 18px; height: 4px;
+  background: var(--line-strong); border-radius: 2px; cursor: pointer;
+}
+.tl .fill { height: 100%; width: 0; background: var(--crimson-bright); border-radius: 2px; }
+.tl .head {
+  position: absolute; top: 13px; width: 14px; height: 14px; margin-left: -7px;
+  border-radius: 50%; background: var(--crimson-bright);
+  border: 3px solid var(--void); left: 0; pointer-events: none;
+}
+.tick {
+  position: absolute; top: 8px; width: 16px; height: 24px;
+  margin-left: -8px; padding: 0; border: 0; background: none;
+}
+.tick::before {
+  content: ""; position: absolute; left: 7px; top: 5px; width: 2px; height: 14px;
+  background: var(--mute); opacity: .65; transition: all .15s;
+}
+.tick:hover::before, .tick.on::before {
+  background: var(--crimson-bright); opacity: 1; height: 24px; top: 0;
+}
+
+.chapters {
+  display: flex; flex-direction: column; gap: 6px;
+  max-height: 36rem; overflow: auto; padding-right: 4px;
+  scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
+}
+.ch {
+  display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px;
+  text-align: left; width: 100%; padding: 8px;
+  border: 1px solid transparent; border-radius: 6px; background: transparent;
+  transition: background .15s, border-color .15s;
+}
+.ch:hover { background: var(--surface); }
+.ch.on { background: var(--surface-2); border-color: var(--crimson); }
+.ch img { width: 92px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; background: #000; }
+.ch .tc-wrap { display: flex; }
+.ch .tc { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--crimson-bright); }
+.ch.on .tc { color: #fff; background: var(--crimson); padding: 0 6px; border-radius: 2px; }
+.ch h3 { margin: 2px 0 2px; font-size: 14.5px; line-height: 1.25; font-weight: 600; }
+.ch p { margin: 0; font-size: 13px; line-height: 1.4; color: var(--mute); }
+
+.credit {
+  display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  gap: 24px; align-items: center;
+  margin: clamp(36px, 5vw, 56px) 0 0; padding: 20px;
+  border: 1px solid var(--line-strong); border-left: 3px solid var(--crimson-bright);
+  background: var(--surface); border-radius: 6px;
+}
+.credit img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; }
+.credit figcaption { display: grid; gap: 12px; justify-items: start; }
+.credit blockquote {
+  margin: 0; font-family: var(--serif); font-style: italic;
+  font-size: clamp(1.3rem, 2.2vw, 1.75rem); line-height: 1.3;
+  font-weight: 600; color: var(--ink);
+}
+
+.how {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px; margin-top: clamp(32px, 5vw, 52px); align-items: start;
+}
+.how h3 { margin: 0 0 8px; font-family: var(--serif); font-size: 1.6rem; font-weight: 700; }
+.how p { margin: 0 0 12px; color: var(--mute); font-size: 15px; max-width: 36em; }
+.how pre.code { border: 1px solid var(--line-strong); border-radius: 6px; }
+
+/* MIS.TERS PLANET — THEATRICAL PAPER & CRIMSON CURTAIN FLIP */
+.proj[data-p="mis"] {
+  background: var(--paper);
+  color: var(--paper-ink);
+  border-top: 3px solid var(--crimson);
+  border-bottom: 3px solid var(--crimson);
+}
+.proj[data-p="mis"] .eyebrow,
+.proj[data-p="mis"] .chapter-divider .mark,
+.proj[data-p="mis"] .now,
+.proj[data-p="mis"] .sys p,
+.proj[data-p="mis"] .ch p,
+.proj[data-p="mis"] .how p { color: var(--paper-mute); }
+.proj[data-p="mis"] .chapter-divider .rule { background: var(--paper-line); }
+.proj[data-p="mis"] h2.title,
+.proj[data-p="mis"] .now b,
+.proj[data-p="mis"] .sys p b,
+.proj[data-p="mis"] .sys h3,
+.proj[data-p="mis"] .how h3,
+.proj[data-p="mis"] .ch h3 { color: var(--paper-ink); }
+.proj[data-p="mis"] .sum { color: #2b2926; }
+.proj[data-p="mis"] .role { border-color: var(--paper-line); color: var(--paper-ink); background: rgba(17,17,22,0.03); }
+.proj[data-p="mis"] .role.me { background: var(--crimson); color: #fff; border-color: var(--crimson); }
+.proj[data-p="mis"] .sys { border-top-color: var(--paper-line); }
+.proj[data-p="mis"] .tl .rail { background: rgba(17,17,22,0.2); }
+.proj[data-p="mis"] .tl .head { border-color: var(--paper); }
+.proj[data-p="mis"] .ch:hover { background: var(--paper-2); }
+.proj[data-p="mis"] .ch.on { background: #fff; border-color: var(--crimson); }
+.proj[data-p="mis"] pre.code {
+  background: #141318; color: #f4f1ea; border-color: rgba(17,17,22,0.25);
+}
+
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.pair figure { margin: 0; }
+.pair img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; border: 1px solid var(--paper-line); }
+.pair figcaption { font-size: 13px; color: var(--paper-mute); margin-top: 6px; line-height: 1.4; }
+.pair figcaption b { font-family: var(--mono); color: var(--crimson); font-weight: 700; }
+
+/* CHAPTER IV — NARRATIVE CRAFT & SECOND REBIRTH */
+.narrative-grid {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: clamp(24px, 4vw, 52px); align-items: start;
+}
+.vn-card {
+  border: 1px solid var(--line-strong); border-radius: 8px;
+  background: linear-gradient(160deg, #131118 0%, #09090d 100%);
+  padding: clamp(22px, 3vw, 32px);
+  position: relative; overflow: hidden;
+}
+.vn-card::after {
+  content: ""; position: absolute; top: 0; right: 28px; width: 16px; height: 32px;
+  background: linear-gradient(180deg, var(--crimson-bright), var(--crimson));
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+}
+.vn-card h3 {
+  font-family: var(--serif); font-size: 2.2rem; font-weight: 700;
+  margin: 8px 0 10px; line-height: 1.05;
+}
+.vn-card p { color: var(--ink-soft); margin: 0 0 16px; font-size: 15px; }
+.vn-bullets {
+  list-style: none; padding: 0; margin: 16px 0 0;
+  display: grid; gap: 10px;
+}
+.vn-bullets li {
+  position: relative; padding-left: 18px; font-size: 14.5px; color: var(--ink-soft);
+}
+.vn-bullets li::before {
+  content: "✦"; position: absolute; left: 0; top: 0; color: var(--crimson-bright); font-size: 12px;
+}
+
+/* Interactive Ren'Py Branching Script Demo */
+.renpy-demo {
+  border: 1px solid var(--line-strong); border-radius: 8px;
+  background: var(--surface); overflow: hidden;
+}
+.renpy-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 11px 16px; background: #0a0a0f; border-bottom: 1px solid var(--line);
+  font-family: var(--mono); font-size: 11px; color: var(--mute);
+}
+.renpy-bar span:last-child { color: var(--crimson-bright); }
+.renpy-stage { padding: 20px; display: grid; gap: 14px; }
+.renpy-prose {
+  font-family: var(--serif); font-size: 1.32rem; font-style: italic;
+  line-height: 1.45; color: var(--ink); margin: 0;
+  padding: 14px 16px; border-radius: 6px;
+  background: #08080c; border-left: 3px solid var(--crimson);
+}
+.renpy-choices { display: grid; gap: 8px; }
+.renpy-choice {
+  text-align: left; padding: 10px 14px; border-radius: 5px;
+  border: 1px solid var(--line-strong); background: var(--surface-2);
+  font-size: 14px; color: var(--ink-soft); transition: all .18s;
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+}
+.renpy-choice:hover { border-color: var(--crimson-bright); color: #fff; background: var(--crimson-soft); }
+.renpy-choice.picked { border-color: var(--crimson-bright); background: var(--crimson); color: #fff; font-weight: 600; }
+.renpy-choice small { font-family: var(--mono); font-size: 10.5px; opacity: .8; }
+
+/* ABOUT & SKILLS */
+.about {
+  padding-block: clamp(64px, 8vw, 108px);
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 68px;
+}
+.about-grid {
+  display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
+  gap: clamp(28px, 6vw, 80px); align-items: start;
+}
+.about h2 {
+  font-family: var(--serif); font-weight: 700;
+  font-size: clamp(2.4rem, 5vw, 4rem);
+  line-height: 0.98; margin: 12px 0 20px;
+}
+.about p { margin: 0 0 16px; max-width: 39em; color: var(--ink-soft); }
+.about p strong { color: var(--ink); font-weight: 600; }
+
+.facts { margin: 0; border-top: 1px solid var(--line); }
+.facts div {
+  display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 12px;
+  padding: 14px 0; border-bottom: 1px solid var(--line);
+}
+.facts dt {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--mute); padding-top: 3px;
+}
+.facts dd { margin: 0; font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.facts a { color: var(--crimson-bright); text-underline-offset: 3px; }
+
+.skill-matrix {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px; margin-top: clamp(36px, 5vw, 54px);
+}
+.skill-col {
+  border: 1px solid var(--line); border-radius: 6px;
+  background: var(--surface); padding: 20px 22px;
+}
+.skill-col h3 {
+  margin: 0 0 12px; font-family: var(--serif); font-size: 1.45rem;
+  display: flex; align-items: center; gap: 8px;
+}
+.skill-col h3 span { color: var(--crimson-bright); font-size: 13px; }
+.skill-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+.skill-tags span {
+  font-family: var(--mono); font-size: 11.5px; padding: 5px 10px;
+  border-radius: 4px; background: var(--surface-2);
+  border: 1px solid var(--line); color: var(--ink-soft);
+}
+
+/* FOOTER */
+footer {
+  border-top: 1px solid var(--line); padding-block: 30px;
+  color: var(--mute); font-family: var(--mono); font-size: 12px;
+  background: #050508;
+}
+footer .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.foot-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); }
+.foot-brand img { width: 26px; height: 26px; object-fit: contain; }
+.foot-links { display: flex; gap: 18px; flex-wrap: wrap; }
+.foot-links a { text-decoration: none; color: var(--mute); }
+.foot-links a:hover { color: var(--crimson-bright); }
+
+/* FULLSCREEN LIGHTBOX */
+.lightbox {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(5, 5, 8, 0.94); backdrop-filter: blur(12px);
+  display: none; place-items: center; padding: 24px;
+}
+.lightbox.open { display: grid; }
+.lb-inner { max-width: 1280px; width: 100%; display: grid; gap: 14px; }
+.lb-inner img {
+  width: 100%; max-height: 78vh; object-fit: contain;
+  border-radius: 6px; border: 1px solid var(--line-strong);
+  background: #000;
+}
+.lb-bar {
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+}
+.lb-meta h4 { margin: 0; font-family: var(--serif); font-size: 1.5rem; }
+.lb-meta p { margin: 2px 0 0; font-size: 14px; color: var(--mute); }
+.lb-actions { display: flex; gap: 8px; }
+.lb-btn {
+  padding: 8px 14px; border-radius: 4px;
+  border: 1px solid var(--line-strong); background: var(--surface-2);
+  font-family: var(--mono); font-size: 12px; color: var(--ink);
+}
+.lb-btn:hover { background: var(--crimson); border-color: var(--crimson-bright); }
+
+@media (max-width: 1024px) {
+  .hero-grid, .proj-head, .gallery-stage, .stage-grid, .code-split, .narrative-grid, .about-grid, .credit, .how {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chapter-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .skill-matrix { grid-template-columns: minmax(0, 1fr); }
+  .code-explain { border-right: 0; border-bottom: 1px solid var(--line); }
+  .shot-list, .chapters { max-height: none; overflow: visible; padding-right: 0; }
+}
+@media (max-width: 600px) {
+  .chapter-strip, .pair { grid-template-columns: minmax(0, 1fr); }
+  .craft-tiers { grid-template-columns: repeat(2, 1fr); }
+  .nav { flex-wrap: nowrap; gap: 6px; }
+  .nav a:not(.gh):not(.cv-link) { display: none; }
+  .nav a.cv-link, .nav a.gh { padding: 6px 9px; font-size: 10.5px; margin-left: 0; white-space: nowrap; }
+  .brand-sub { display: none; }
+  .brand-name { font-size: 17px; }
+  .facts div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .ch, .shot-btn { grid-template-columns: 80px minmax(0, 1fr); }
+  .ch img, .shot-btn img { width: 80px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="bg-aura" aria-hidden="true"></div>
+<div class="progress-ribbon" id="progressRibbon" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <img src="media/logo-mark.png" alt="Amir Alamer monogram logo — stylized A with code brackets and crimson book ribbon">
+      <span class="brand-text">
+        <span class="brand-name">Amir Alamer</span>
+        <span class="brand-sub">Narrative &amp; Gameplay Code</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Primary navigation">
+      <a href="#clown-taxi">Clown Taxi</a>
+      <a href="#spook">SPOOK!</a>
+      <a href="#mistersplanet">Mis.Ters Planet</a>
+      <a href="#narrative">Writing</a>
+      <a href="#about">About</a>
+      <a class="cv-link" href="Amir_Alamer_CV.pdf" target="_blank" rel="noopener">CV · PDF</a>
+      <a class="gh" href="https://github.com/WolfsouL666" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-lockup">
+            <div class="hero-emblem" aria-hidden="true">
+              <img src="media/logo-mark.png" alt="">
+            </div>
+            <div>
+              <p class="eyebrow"><span class="star">✦</span> Gameplay Programmer &amp; Narrative Designer <span class="code-tag">&lt;/&gt;</span></p>
+              <p class="eyebrow" style="margin-top:4px; color:var(--ink-soft);">Istinye University · Digital Game Design · 4th Year</p>
+            </div>
+          </div>
+
+          <h1>
+            Amir Alamer
+            <span class="italic-accent">Stories written in <em>ink</em>. Worlds built in <em>C#</em>.</span>
+          </h1>
+
+          <p class="lede">
+            I build the systems players feel through the controller—<strong>driving physics, boss encounters, relationship tiers, and quest state</strong>—and treat code as a literary instrument for pacing, character voice, and consequence.
+          </p>
+
+          <div class="cta-row">
+            <a class="btn crimson" href="#clown-taxi">Inspect Clown Taxi</a>
+            <a class="btn" href="Amir_Alamer_CV.pdf" target="_blank" rel="noopener">View / Download CV</a>
+            <a class="btn" href="#spook">Watch Gameplay Reels</a>
+          </div>
+        </div>
+
+        <!-- Interactive Narrative-Code Bridge Widget -->
+        <aside class="craft-widget" aria-label="Interactive Clown Taxi Favor and Dialogue state preview">
+          <div class="craft-top">
+            <span class="live-dot">LIVE ARCHITECTURE PREVIEW</span>
+            <span>FavorManager.cs → PassengerDialogue.cs</span>
+          </div>
+          <div class="craft-body">
+            <div class="craft-label">
+              <span>1. Select Relationship Favor Tier</span>
+              <span id="favorValue" style="color:var(--crimson-bright);">Favor: 50 (Trusted)</span>
+            </div>
+            <div class="craft-tiers" id="tierButtons">
+              <button class="tier-btn" type="button" data-tier="0">0+ Stranger</button>
+              <button class="tier-btn" type="button" data-tier="25">25+ Friendly</button>
+              <button class="tier-btn on" type="button" data-tier="50">50+ Trusted</button>
+              <button class="tier-btn" type="button" data-tier="100">100+ VIP</button>
+            </div>
+
+            <div class="craft-label">
+              <span>2. Trigger World Context</span>
+              <span id="contextTag">Ride Chatter</span>
+            </div>
+            <div class="craft-modes" id="modeButtons">
+              <button class="mode-btn on" type="button" data-mode="ride">In-Cab Ride</button>
+              <button class="mode-btn" type="button" data-mode="foot">On Foot (E)</button>
+              <button class="mode-btn" type="button" data-mode="crash">Collision!</button>
+            </div>
+
+            <div class="dialogue-card">
+              <div class="dialogue-speaker">
+                <b id="dlgSpeaker">Pie Clown</b>
+                <span id="dlgBadge">Tier50 · Delivery</span>
+              </div>
+              <p class="dialogue-quote" id="dlgLine"></p>
+            </div>
+
+            <pre class="code-trace" id="dlgTrace"></pre>
+          </div>
+        </aside>
+      </div>
+
+      <!-- 4-Chapter Index Strip -->
+      <div class="chapter-strip">
+        <a class="ch-card featured" href="#clown-taxi">
+          <div class="ch-thumb">
+            <img src="media/clown_hero.jpg" alt="Clown Taxi stylized halftone Carnival District skyline" loading="eager">
+            <span class="ch-badge new">New · Unity 6 URP</span>
+          </div>
+          <div class="ch-card-body">
+            <span class="ch-num">Chapter I</span>
+            <h2>Clown Taxi</h2>
+            <p>First-person stylized taxi &amp; narrative passenger sim. Custom driving, 4-tier Favor dialogue, day–night shifts, and 5 Editor tools.</p>
+            <span class="ch-go">Open Gallery &amp; Systems →</span>
+          </div>
+        </a>
+
+        <a class="ch-card" href="#spook">
+          <div class="ch-thumb">
+            <img src="media/spook_poster.jpg" alt="SPOOK! pixel-art title screen" loading="eager">
+            <span class="ch-badge">Lead Programmer</span>
+          </div>
+          <div class="ch-card-body">
+            <span class="ch-num">Chapter II</span>
+            <h2>SPOOK!</h2>
+            <p>2D ghostly action platformer for GDS3 Finals. Movement, combat, multi-phase Train Operator boss, and full menu architecture.</p>
+            <span class="ch-go">Jump to Timestamps →</span>
+          </div>
+        </a>
+
+        <a class="ch-card" href="#mistersplanet">
+          <div class="ch-thumb">
+            <img src="media/mis_poster.jpg" alt="Mis.Ters Planet puppet-theatre snail shopkeeper scene" loading="eager">
+            <span class="ch-badge">Quest &amp; Traversal</span>
+          </div>
+          <div class="ch-card-body">
+            <span class="ch-num">Chapter III</span>
+            <h2>Mis.Ters Planet</h2>
+            <p>Puppet-theatre storybook adventure on a curved planet. Directional traversal, flag-gated dialogue, and scene pacing.</p>
+            <span class="ch-go">Jump to Timestamps →</span>
+          </div>
+        </a>
+
+        <a class="ch-card" href="#narrative">
+          <div class="ch-thumb vn-art">
+            <span class="bookmark-tab" style="margin-bottom:10px;"></span>
+            <span class="vn-monogram">Second Rebirth</span>
+            <span class="vn-sub">Ren'Py · Original Narrative</span>
+          </div>
+          <div class="ch-card-body">
+            <span class="ch-num">Chapter IV</span>
+            <h2>Narrative &amp; Writing</h2>
+            <p>Original visual novel built solo in Ren'Py—combining creative fiction, branching dialogue scripting, and character voice.</p>
+            <span class="ch-go">Explore Writing &amp; Script →</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTER I: CLOWN TAXI -->
+  <section class="proj" id="clown-taxi" data-p="clown">
+    <div class="wrap">
+      <div class="chapter-divider">
+        <span class="bookmark-tab" aria-hidden="true"></span>
+        <span class="mark"><b>Chapter I</b> · Featured Project in Unity 6 URP</span>
+        <span class="rule"></span>
+        <span class="mark">C# · Gameplay &amp; Narrative Systems</span>
+      </div>
+
+      <div class="proj-head">
+        <div>
+          <p class="eyebrow"><span class="star">✦</span> Active Team Production · Unity 6 (6000.6) · URP</p>
+          <h2 class="title">Clown Taxi<span class="accent-dot">.</span></h2>
+          <div class="roles">
+            <span class="role me">Gameplay &amp; Systems Programmer</span>
+            <span class="role">Driving Physics</span>
+            <span class="role">Favor &amp; Dialogue</span>
+            <span class="role">Day–Night Cycle</span>
+            <span class="role">Economy &amp; Shop</span>
+            <span class="role">Unity Editor Tools</span>
+          </div>
+        </div>
+        <p class="sum">
+          Set in a comic-halftone Carnival District populated by eccentric clown citizens, <strong>Clown Taxi</strong> blends first-person cab driving with a relationship-driven narrative loop. I engineered the core C# gameplay architecture: kinematic driving and cockpit controls, dynamic fare delivery, a 4-tier Favor dialogue framework, 24-hour shift lighting, the upgrade shop, and five custom Unity Editor tools so artists and designers can author content directly in-scene.
+        </p>
+      </div>
+
+      <!-- Interactive Cinema Gallery -->
+      <div class="gallery-stage">
+        <div class="cinema-frame">
+          <div class="cinema-main" id="ctMainWrap" title="Click to view fullscreen">
+            <img id="ctMainImg" src="media/clown_hero.jpg" alt="Clown Taxi Carnival District overview">
+            <div class="cinema-controls">
+              <button class="gal-arrow" id="ctPrev" type="button" aria-label="Previous screenshot">‹</button>
+              <button class="gal-arrow" id="ctNext" type="button" aria-label="Next screenshot">›</button>
+            </div>
+            <button class="zoom-pill" id="ctZoom" type="button">⤢ Expand 1080p</button>
+          </div>
+          <div class="cinema-caption">
+            <div>
+              <h3 id="ctCapTitle">Carnival District &amp; Halftone Skyline</h3>
+              <p id="ctCapText">Sweeping look over the stylized Carnival District, striped circus tower, checkered rooftops, and road network built in Unity 6 URP.</p>
+            </div>
+            <span class="cinema-counter" id="ctCounter">01 / 07</span>
+          </div>
+        </div>
+
+        <div class="shot-list" id="ctThumbs" aria-label="Clown Taxi screenshots"></div>
+      </div>
+
+      <!-- Deep Systems Grid -->
+      <div class="systems">
+        <div class="sys">
+          <span class="sys-file">TaxiController.cs · FirstPersonPlayer.cs</span>
+          <h3>Driving &amp; Cockpit Systems</h3>
+          <p><b>720 lines of tuned vehicle feel.</b> Kinematic wheelbase steering, speed-scaled handling, swept bounding-box collision padding, live steering-wheel rotation, look-behind rear-window camera blend, and seamless on-foot to driver-seat transitions.</p>
+        </div>
+        <div class="sys">
+          <span class="sys-file">FavorManager.cs · NpcInteraction.cs · PassengerDialogue.cs</span>
+          <h3>4-Tier Reactive Narrative</h3>
+          <p><b>Driving builds trust—and unlocks stories.</b> Smooth deliveries raise district Favor across 4 tiers (0 / 25 / 50 / 100+), branching both on-foot conversations and in-cab ride chatter, interrupted live by impact-sensitive accident comments.</p>
+        </div>
+        <div class="sys">
+          <span class="sys-file">DeliveryManager.cs · CarShop.cs · BalanceAccount.cs</span>
+          <h3>Delivery Loop &amp; Car Shop</h3>
+          <p><b>Risk, pace, and progression.</b> Evaluates expected vs. actual ride time, collision penalties, and safe-delivery bonuses to award cash and Favor—unlocking speed, comfort, and cosmetic interior upgrades at drive-in or walk-up shops.</p>
+        </div>
+        <div class="sys">
+          <span class="sys-file">DayNightSystem.cs · StreetNetwork.cs · 5 Editor Tools</span>
+          <h3>World Clock &amp; Production Tooling</h3>
+          <p><b>Built for the whole team.</b> 24-hour sun/moon/fog lighting with driver energy &amp; shift sleep, procedural sidewalk waypoint generation, plus 5 custom Unity Editor scripts (<code>InteriorEditor</code>, <code>NpcInteractionEditor</code>, <code>TaxiHudSetup</code>, <code>CarShopSetup</code>, <code>GameMenuSetup</code>).</p>
+        </div>
+      </div>
+
+      <!-- Tabbed Architecture Code Inspector -->
+      <div class="code-showcase">
+        <div class="code-tabs">
+          <div class="code-tab-group" id="codeTabBtns">
+            <button class="code-tab on" type="button" data-code="favor">FavorDialogue.cs</button>
+            <button class="code-tab" type="button" data-code="delivery">DeliveryScoring.cs</button>
+            <button class="code-tab" type="button" data-code="daynight">DayNightShift.cs</button>
+          </div>
+          <span class="code-note">Clean excerpts from Clown Taxi runtime C#</span>
+        </div>
+        <div class="code-split">
+          <div class="code-explain">
+            <p class="eyebrow"><span class="star">✦</span> Systems Breakdown</p>
+            <h3 id="codeTitle">Tier-Gated Narrative Resolution</h3>
+            <p id="codeDesc">Every Clown citizen supports four relationship tiers plus impact-reactive accident dialogue. When a ride begins, the dialogue engine resolves the highest unlocked tier automatically—letting writers author rich arcs in the Inspector without touching code.</p>
+            <div class="code-pills" id="codePills">
+              <span>FavorTier Enum</span><span>UnityEvent Hooks</span><span>Impact Interrupts</span>
+            </div>
+          </div>
+          <pre class="code" id="codeBlock"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTER II: SPOOK! -->
+  <section class="proj" id="spook" data-p="spook">
+    <div class="wrap">
+      <div class="chapter-divider">
+        <span class="bookmark-tab" aria-hidden="true"></span>
+        <span class="mark"><b>Chapter II</b> · Group 13 Fantums · GDS3 Finals</span>
+        <span class="rule"></span>
+        <span class="mark">Unity · C# · Lead Programmer</span>
+      </div>
+
+      <div class="proj-head">
+        <div>
+          <p class="eyebrow"><span class="star">✦</span> 2D Action Platformer · Gameplay Showcase Reel</p>
+          <h2 class="title">SPOOK!<span class="accent-dot"></span></h2>
+          <div class="roles">
+            <span class="role me">Lead Programmer</span>
+            <span class="role">State Movement</span>
+            <span class="role">Melee Combat</span>
+            <span class="role">Boss Encounters</span>
+            <span class="role">Rebindable Menus</span>
+          </div>
+        </div>
+        <p class="sum">
+          <strong>SPOOK!</strong> follows a spectral protagonist across a haunted train and the station beyond. As Lead Programmer, I architected every interactive system—responsive jump, wall-cling, and dash states; combat hit detection; the multi-phase <em>Train Operator</em> boss fight; scripted narrative chases; and complete audio/input menu flows. Select any chapter below to scrub directly to that system.
+        </p>
+      </div>
+
+      <div class="stage-grid">
+        <div>
+          <div class="player"><video id="v1" src="media/spook.mp4" poster="media/spook_poster.jpg" controls preload="metadata" playsinline></video></div>
+          <div class="now"><span>Now showing <b id="n1">Opening cutscene</b></span><span class="t" id="t1">0:00</span></div>
+          <div class="tl" id="tl1"><div class="rail"><div class="fill"></div></div><div class="head"></div></div>
+        </div>
+        <div class="chapters" id="c1" aria-label="SPOOK! gameplay chapters"></div>
+      </div>
+
+      <div class="systems">
+        <div class="sys">
+          <span class="sys-file">01 · Traversal</span>
+          <h3>Responsive Movement</h3>
+          <p><b>Jump, wall-cling, and dash.</b> Clean state transitions tuned to stay crisp across narrow train carriages and wide station platforms alike.</p>
+        </div>
+        <div class="sys">
+          <span class="sys-file">02 · Combat</span>
+          <h3>Attack &amp; Hit Feedback</h3>
+          <p><b>Tactile combat loop.</b> Attack input buffering, hitbox detection, enemy hit reactions, invulnerability windows, and live heart HUD tracking.</p>
+        </div>
+        <div class="sys">
+          <span class="sys-file">03 · Boss Design</span>
+          <h3>The Train Operator</h3>
+          <p><b>Choreographed boss arena.</b> Dramatic reveal cut, sweeping telegraphed arm attacks across the carriage, and dynamic mid-fight camera reframing.</p>
+        </div>
+        <div class="sys">
+          <span class="sys-file">04 · Game Flow</span>
+          <h3>Menus to Ending</h3>
+          <p><b>Ship-ready shell.</b> Title menu, master/music/SFX volume sliders, full controller/key rebinding with reset-to-defaults, dialogue chase, and sunset finale.</p>
+        </div>
+      </div>
+
+      <figure class="credit">
+        <img src="thumbs/s_22.jpg" alt="SPOOK! credits screen listing Amir as Lead Programmer" loading="lazy">
+        <figcaption>
+          <span class="eyebrow"><span class="star">✦</span> From the In-Game Credits</span>
+          <blockquote>“Amir — Lead Programmer: Boss designing, game systems, bug fixing, testing, and implementation.”</blockquote>
+          <a class="btn" href="#spook" data-seek="21">Jump to 0:21 in Reel →</a>
+        </figcaption>
+      </figure>
+
+      <div class="how">
+        <div>
+          <h3>Structured Character State Machine</h3>
+          <p>Every action the ghost performs is an explicit state with clear entry and exit transitions—preventing wall-clinging, dashing, and knockback damage from ever colliding into edge-case bugs.</p>
+        </div>
+        <pre class="code" aria-label="Movement state machine architecture"><span class="c">// core movement transition map</span>
+<span class="k">state</span> GhostController
+  Idle  → Jump   <span class="k">on</span> JumpPressed
+  Jump  → Cling  <span class="k">on</span> WallContact
+  Cling → Jump   <span class="k">on</span> JumpPressed   <span class="c">// wall kick</span>
+  Air   → Dash   <span class="k">on</span> DashPressed   <span class="c">// trail burst</span>
+  Any   → Hit    <span class="k">on</span> TakeDamage    <span class="c">// hearts -= 1</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTER III: MIS.TERS PLANET -->
+  <section class="proj" id="mistersplanet" data-p="mis">
+    <div class="wrap">
+      <div class="chapter-divider">
+        <span class="bookmark-tab" aria-hidden="true"></span>
+        <span class="mark"><b>Chapter III</b> · Theatrical Story Adventure</span>
+        <span class="rule"></span>
+        <span class="mark">Unity · C# · Traversal &amp; Quest Flags</span>
+      </div>
+
+      <div class="proj-head">
+        <div>
+          <p class="eyebrow"><span class="star">✦</span> Puppet-Theatre World · Narrative Logic</p>
+          <h2 class="title">Mis.Ters Planet<span class="accent-dot">.</span></h2>
+          <div class="roles">
+            <span class="role me">Character &amp; Quest Programmer</span>
+            <span class="role">Curved-World Walking</span>
+            <span class="role">Dialogue Flags</span>
+            <span class="role">Scene Transitions</span>
+          </div>
+        </div>
+        <p class="sum">
+          Staged like a monochrome puppet theatre framed by crimson curtains, <strong>Mis.Ters Planet</strong> lets players traverse a miniature curved world and unravel its story through ordered encounters. I programmed the character's curved-surface movement and turning alongside the quest-flag system governing who speaks, what they withhold, and when the stage fades to the next act.
+        </p>
+      </div>
+
+      <div class="stage-grid">
+        <div>
+          <div class="player"><video id="v2" src="media/mistersplanet.mp4" poster="media/mis_poster.jpg" controls preload="metadata" playsinline></video></div>
+          <div class="now"><span>Now showing <b id="n2">The planet</b></span><span class="t" id="t2">0:00</span></div>
+          <div class="tl" id="tl2"><div class="rail"><div class="fill"></div></div><div class="head"></div></div>
+        </div>
+        <div class="chapters" id="c2" aria-label="Mis.Ters Planet gameplay chapters"></div>
+      </div>
+
+      <div class="systems">
+        <div class="sys">
+          <span class="sys-file">01 · Locomotion</span>
+          <h3>Curved-Planet Walking</h3>
+          <p><b>Grounded radial movement.</b> Smooth walking along the planet's arc with responsive facing turns matched to input direction.</p>
+        </div>
+        <div class="sys">
+          <span class="sys-file">02 · Story State</span>
+          <h3>Flag-Driven Progression</h3>
+          <p><b>Narrative state as architecture.</b> Completing an encounter flips a story flag that downstream NPCs query to unlock their next beat.</p>
+        </div>
+        <div class="sys">
+          <span class="sys-file">03 · Pacing</span>
+          <h3>Sequence-Aware Dialogue</h3>
+          <p><b>Dynamic conversational gating.</b> Approach the neighbour too early and he politely turns you away; return after meeting the shopkeeper and the plot advances.</p>
+        </div>
+        <div class="sys">
+          <span class="sys-file">04 · Staging</span>
+          <h3>Act Transitions</h3>
+          <p><b>Theatrical scene flow.</b> Triggered fades carry players from the tower to the lagoon and close on a <em>To Be Continued</em> title card.</p>
+        </div>
+      </div>
+
+      <div class="how">
+        <div>
+          <h3>Same Character, Two Answers</h3>
+          <p>A single quest flag reshapes the neighbour's dialogue without duplicating scenes or NPCs—demonstrating clean separation between story content and progression state.</p>
+          <div class="pair">
+            <figure>
+              <img src="thumbs/m_10.jpg" alt="Neighbour telling the player to come back later" loading="lazy">
+              <figcaption><b>0:10 · Flag = false</b> — “Maybe come back later…”</figcaption>
+            </figure>
+            <figure>
+              <img src="thumbs/m_22.jpg" alt="Neighbour giving the full conversation after flag flips" loading="lazy">
+              <figcaption><b>0:22 · Flag = true</b> — Full narrative beat unlocked.</figcaption>
+            </figure>
+          </div>
+        </div>
+        <pre class="code" aria-label="Quest flag evaluation logic"><span class="c">// narrative state gate</span>
+<span class="k">void</span> <span class="t">Interact</span>(<span class="t">Character</span> npc)
+{
+    <span class="k">if</span> (!storyFlags.IsUnlocked(npc.RequiredFlag))
+    {
+        dialogue.Play(npc.LockedReply);
+        <span class="k">return</span>;
+    }
+
+    dialogue.Play(npc.MainConversation, () => {
+        storyFlags.Set(npc.UnlocksFlag);
+    });
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTER IV: NARRATIVE CRAFT & SECOND REBIRTH -->
+  <section class="proj" id="narrative" data-p="narrative">
+    <div class="wrap">
+      <div class="chapter-divider">
+        <span class="bookmark-tab" aria-hidden="true"></span>
+        <span class="mark"><b>Chapter IV</b> · Interactive Fiction &amp; Narrative Design</span>
+        <span class="rule"></span>
+        <span class="mark">Ren'Py · Python · Creative Writing</span>
+      </div>
+
+      <div class="proj-head">
+        <div>
+          <p class="eyebrow"><span class="star">✦</span> Original Visual Novel &amp; Storytelling Craft</p>
+          <h2 class="title">Ink &amp; Branching Worlds<span class="accent-dot">.</span></h2>
+        </div>
+        <p class="sum">
+          My love for game development began with literature and creative writing. Whether scripting a visual novel in <strong>Ren'Py</strong> or wiring dialogue systems in <strong>Unity</strong>, I focus on voice, subtext, and giving players choices that echo back through the world.
+        </p>
+      </div>
+
+      <div class="narrative-grid">
+        <article class="vn-card">
+          <p class="eyebrow"><span class="star">✦</span> Solo Project · Ren'Py (Python)</p>
+          <h3>Second Rebirth</h3>
+          <p>
+            An original interactive visual novel conceived, written, and programmed end-to-end. Built in <strong>Ren'Py</strong>, the project brings together long-form creative writing, character-driven dialogue, and hands-on Python scripting to turn an original story into a playable experience.
+          </p>
+          <div class="roles" style="margin-top:12px;">
+            <span class="role me">Writer &amp; Solo Developer</span>
+            <span class="role">Worldbuilding</span>
+            <span class="role">Character Dialogue</span>
+            <span class="role">Ren'Py / Python</span>
+          </div>
+          <ul class="vn-bullets">
+            <li>Authored original story premise, cast voices, scene structure, and dramatic pacing from scratch.</li>
+            <li>Scripted scene flow, branching player interactions, and narrative state tracking directly in Ren'Py.</li>
+            <li>Bridged literary craft with technical execution—iterating on rhythm, timing, and presentation inside the engine.</li>
+          </ul>
+        </article>
+
+        <!-- Interactive Branching Script Reader -->
+        <div class="renpy-demo" aria-label="Interactive branching narrative craft demonstration">
+          <div class="renpy-bar">
+            <span>INTERACTIVE CRAFT · NARRATIVE → CODE</span>
+            <span id="rpFlag">flag: trust = 0</span>
+          </div>
+          <div class="renpy-stage">
+            <p class="renpy-prose" id="rpProse">
+              “A good line of dialogue tells you who a character is. A good state machine remembers how you answered them three scenes later.”
+            </p>
+            <div class="renpy-choices" id="rpChoices">
+              <button class="renpy-choice picked" type="button" data-choice="a">
+                <span>“Keep the promise—let the scene breathe.”</span>
+                <small>trust += 1</small>
+              </button>
+              <button class="renpy-choice" type="button" data-choice="b">
+                <span>“Question their motive before stepping inside.”</span>
+                <small>skeptic = True</small>
+              </button>
+              <button class="renpy-choice" type="button" data-choice="c">
+                <span>“Say nothing. Let the silence carry the beat.”</span>
+                <small>silent_beats += 1</small>
+              </button>
+            </div>
+            <pre class="code" id="rpCode"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT & DOSSIER -->
+  <section class="about" id="about">
+    <div class="wrap">
+      <div class="about-grid">
+        <div>
+          <p class="eyebrow"><span class="star">✦</span> About Amir Alamer</p>
+          <h2>Code as a Medium for Story.</h2>
+          <p>
+            I'm <strong>Amir Alamer</strong>, a fourth-year <strong>Digital Game Design</strong> student at <strong>Istinye University</strong> in Istanbul. Growing up immersed in literature and creative writing led me to game design—and learning to program in <strong>Unity (C#)</strong> and <strong>Ren'Py (Python)</strong> gave me the tools to make worlds genuinely respond to the player.
+          </p>
+          <p>
+            Across team productions and solo work, I gravitate toward the intersection of <strong>gameplay feel</strong> and <strong>narrative systems</strong>: a jump that lands exactly where your muscle memory expects, a boss that telegraphs its rhythm, or a clown passenger whose dialogue shifts because you drove carefully through a storm.
+          </p>
+          <div class="cta-row" style="margin-top:26px;">
+            <a class="btn crimson" href="Amir_Alamer_CV.pdf" target="_blank" rel="noopener">Open Full CV (PDF)</a>
+            <a class="btn" href="https://github.com/WolfsouL666" target="_blank" rel="noopener">github.com/WolfsouL666</a>
+          </div>
+        </div>
+
+        <dl class="facts">
+          <div><dt>Name</dt><dd>Amir Alamer</dd></div>
+          <div><dt>Direction</dt><dd>Gameplay Programming &amp; Narrative Design</dd></div>
+          <div><dt>Education</dt><dd>B.A. Digital Game Design (4th Year)<br>Istinye University · Istanbul, Turkey</dd></div>
+          <div><dt>Languages</dt><dd>English (Fluent) · Arabic (Fluent)</dd></div>
+          <div><dt>Featured</dt><dd>Clown Taxi · SPOOK! · Mis.Ters Planet · Second Rebirth</dd></div>
+          <div><dt>GitHub</dt><dd><a href="https://github.com/WolfsouL666" target="_blank" rel="noopener">github.com/WolfsouL666</a></dd></div>
+          <div><dt>Resume</dt><dd><a href="Amir_Alamer_CV.pdf" target="_blank" rel="noopener">Amir_Alamer_CV.pdf</a></dd></div>
+        </dl>
+      </div>
+
+      <div class="skill-matrix">
+        <div class="skill-col">
+          <h3><span>&lt;/&gt;</span> Gameplay Engineering</h3>
+          <div class="skill-tags">
+            <span>Unity 6 / URP</span><span>C#</span><span>Gameplay Systems</span>
+            <span>State Machines</span><span>Vehicle Physics</span><span>Boss Encounters</span>
+            <span>UI &amp; HUD Systems</span><span>Custom Editor Tools</span>
+          </div>
+        </div>
+        <div class="skill-col">
+          <h3><span>✦</span> Narrative &amp; Writing</h3>
+          <div class="skill-tags">
+            <span>Narrative Design</span><span>Creative Writing</span><span>Dialogue Systems</span>
+            <span>Branching Quests</span><span>Relationship / Favor Tiers</span>
+            <span>Ren'Py (Python)</span><span>Worldbuilding</span>
+          </div>
+        </div>
+        <div class="skill-col">
+          <h3><span>◆</span> Production &amp; Craft</h3>
+          <div class="skill-tags">
+            <span>Rapid Prototyping</span><span>Team Collaboration</span><span>Git &amp; GitHub</span>
+            <span>Bug Fixing &amp; QA</span><span>Blockout Pipelines</span><span>Pixel Art</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-brand">
+      <img src="media/logo-mark.png" alt="">
+      <span>Amir Alamer · Gameplay Programmer &amp; Narrative Designer</span>
+    </div>
+    <div class="foot-links">
+      <a href="#clown-taxi">Clown Taxi</a>
+      <a href="#spook">SPOOK!</a>
+      <a href="#mistersplanet">Mis.Ters Planet</a>
+      <a href="#narrative">Second Rebirth</a>
+      <a href="Amir_Alamer_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      <a href="https://github.com/WolfsouL666" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</footer>
+
+<!-- Fullscreen Screenshot Lightbox -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot viewer">
+  <div class="lb-inner">
+    <img id="lbImg" src="" alt="">
+    <div class="lb-bar">
+      <div class="lb-meta">
+        <h4 id="lbTitle"></h4>
+        <p id="lbText"></p>
+      </div>
+      <div class="lb-actions">
+        <button class="lb-btn" id="lbPrev" type="button">← Prev</button>
+        <button class="lb-btn" id="lbNext" type="button">Next →</button>
+        <button class="lb-btn" id="lbClose" type="button">Close (Esc)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  /* 1. Scroll progress crimson ribbon */
+  var ribbon = document.getElementById('progressRibbon');
+  function onScroll() {
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    ribbon.style.width = (max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* 2. Hero Interactive Narrative-Code Bridge */
+  var tierData = {
+    0: {
+      label: 'Favor: 0 (Stranger)', badge: 'Tier0', speaker: 'Pie Clown',
+      ride: '“Keep both hands on the wheel, rookie—these meringue pies bruise easier than circus egos.”',
+      foot: '“New driver in the district? Drop me by the Carousel without flipping the cab and maybe we’ll talk.”',
+      crash: '“MY CUSTARD! That’s coming straight out of your tip—and your driving score!”'
+    },
+    25: {
+      label: 'Favor: 25 (Friendly)', badge: 'Tier25', speaker: 'Pie Clown',
+      ride: '“Hey, not bad! Word around GreenPark is you actually brake for pedestrians. Rare talent here.”',
+      foot: '“Good to see a familiar hood pulling up. Got a warm batch headed toward the Market Alley.”',
+      crash: '“Whoa—easy on the curb! I’m holding three rhubarb tarts back here!”'
+    },
+    50: {
+      label: 'Favor: 50 (Trusted)', badge: 'Tier50', speaker: 'Pie Clown',
+      ride: '“Between us? The Ringmaster hasn’t slept since the Ferris Wheel jammed. Keep the cab quiet tonight.”',
+      foot: '“Saved you a slice behind the counter. Only drivers I trust hear what really goes on after sunset.”',
+      crash: '“Oof—rough corner! Lucky for you I already know you’re the best driver on this shift.”'
+    },
+    100: {
+      label: 'Favor: 100 (VIP / Idol)', badge: 'Tier100', speaker: 'Pie Clown',
+      ride: '“Half the Carnival asks for your cab by name now. Whenever the neon lights come on, this street is yours.”',
+      foot: '“The legend arrives! Hop in—I’ve got the full story about the Big Top and an extra fare waiting.”',
+      crash: '“Hah! Even your near-misses have showmanship. Don’t worry, the pie survived.”'
+    }
+  };
+  var curTier = 50, curMode = 'ride';
+  var favorValueEl = document.getElementById('favorValue');
+  var contextTagEl = document.getElementById('contextTag');
+  var dlgSpeakerEl = document.getElementById('dlgSpeaker');
+  var dlgBadgeEl = document.getElementById('dlgBadge');
+  var dlgLineEl = document.getElementById('dlgLine');
+  var dlgTraceEl = document.getElementById('dlgTrace');
+
+  function renderBridge() {
+    var d = tierData[curTier];
+    favorValueEl.textContent = d.label;
+    dlgSpeakerEl.textContent = d.speaker;
+    var modeName = curMode === 'ride' ? 'In-Cab Ride' : curMode === 'foot' ? 'On Foot (E)' : 'Accident Interrupt';
+    contextTagEl.textContent = modeName;
+    dlgBadgeEl.textContent = d.badge + ' · ' + modeName;
+    dlgLineEl.textContent = d[curMode];
+
+    if (curMode === 'crash') {
+      dlgTraceEl.innerHTML =
+        '<span class="cm">// TaxiController.OnImpact() → interrupts ride chatter</span>\n' +
+        '<span class="kw">if</span> (passenger.<span class="ty">ReactToAccident</span>(impactSpeed))\n' +
+        '    delivery.<span class="ty">RecordCollision</span>(severity, shop.Protection);';
+    } else if (curMode === 'foot') {
+      dlgTraceEl.innerHTML =
+        '<span class="cm">// NpcInteraction.ResolveDialogue(forDelivery: false)</span>\n' +
+        '<span class="kw">var</span> tier = FavorManager.Instance.<span class="ty">CurrentTier</span>; <span class="cm">// ' + d.badge + '</span>\n' +
+        'activeDialogue = <span class="ty">GetSetForTier</span>(tier, normalInteraction: <span class="kw">true</span>);';
+    } else {
+      dlgTraceEl.innerHTML =
+        '<span class="cm">// PassengerDialogue.SelectLines() during taxi fare</span>\n' +
+        '<span class="kw">if</span> (favor >= <span class="st">' + curTier + '</span>) <span class="kw">return</span> linesAtFavor' + (curTier === 0 ? 'Base' : curTier) + ';\n' +
+        'rideInteraction.<span class="ty">TickRide</span>(Time.deltaTime);';
+    }
+  }
+
+  document.getElementById('tierButtons').addEventListener('click', function (e) {
+    var b = e.target.closest('.tier-btn'); if (!b) return;
+    curTier = +b.getAttribute('data-tier');
+    document.querySelectorAll('.tier-btn').forEach(function (x) { x.classList.toggle('on', x === b); });
+    renderBridge();
+  });
+  document.getElementById('modeButtons').addEventListener('click', function (e) {
+    var b = e.target.closest('.mode-btn'); if (!b) return;
+    curMode = b.getAttribute('data-mode');
+    document.querySelectorAll('.mode-btn').forEach(function (x) { x.classList.toggle('on', x === b); });
+    renderBridge();
+  });
+  renderBridge();
+
+  /* 3. Clown Taxi Interactive Gallery + Lightbox */
+  var ctShots = [
+    {
+      img: 'media/clown_hero.jpg', tag: 'World & Level Design',
+      title: 'Carnival District & Halftone Skyline',
+      text: 'Sweeping overview of the stylized comic-halftone city, striped circus tower, checkered rooftops, and drivable road network built in Unity 6 URP.'
+    },
+    {
+      img: 'media/clown_cockpit.jpg', tag: 'TaxiController.cs',
+      title: 'First-Person Taxi Cockpit & Steering',
+      text: 'Driver-seat POV looking down the main boulevard past GreenPark. Includes live steering-wheel rotation, interior cosmetics, and look-behind camera blending.'
+    },
+    {
+      img: 'media/clown_big_engi.jpg', tag: 'NpcInteraction.cs',
+      title: 'Big Clown & Engi Clown — Street Pickups',
+      text: '2D stylized characters embedded in the 3D district with aim-assisted on-foot interaction, pickup zones, and tier-gated Favor dialogue.'
+    },
+    {
+      img: 'media/clown_market.jpg', tag: 'StreetNetwork.cs',
+      title: 'Giant Clown Landmark & Market Row',
+      text: 'Procedural sidewalk waypoints and drop-off markers guide passengers across storefronts, plazas, and tight carnival intersections.'
+    },
+    {
+      img: 'media/clown_pie_star.jpg', tag: 'FavorManager.cs',
+      title: 'Pie Clown & Star Clown — Favor Cast',
+      text: 'Each resident tracks relationship progression across 4 Favor tiers (0 / 25 / 50 / 100+), unlocking new stories and custom UnityEvent triggers.'
+    },
+    {
+      img: 'media/clown_chef_sleepy.jpg', tag: 'DeliveryManager.cs',
+      title: 'Chef Clown & Sleepy Clown by the Carousel',
+      text: 'Dynamic destination routing scores every ride on pace, safety, and comfort—awarding cash and Favor upon smooth curb drop-offs.'
+    },
+    {
+      img: 'media/clown_shops.jpg', tag: 'CarShop.cs',
+      title: 'Market Alley & Upgrade Storefronts',
+      text: 'Drive-in and on-foot shop architecture supporting speed, acceleration, comfort, and collision-protection upgrades via modular ShopItem hierarchies.'
+    }
+  ];
+
+  var ctIdx = 0;
+  var ctMainImg = document.getElementById('ctMainImg');
+  var ctCapTitle = document.getElementById('ctCapTitle');
+  var ctCapText = document.getElementById('ctCapText');
+  var ctCounter = document.getElementById('ctCounter');
+  var ctThumbs = document.getElementById('ctThumbs');
+  var ctBtns = [];
+
+  ctShots.forEach(function (s, idx) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'shot-btn';
+    b.innerHTML = '<img src="' + s.img + '" alt="" loading="lazy"><span><span class="shot-tag">' + s.tag + '</span><h4>' + s.title + '</h4><p>' + s.text.slice(0, 74) + '…</p></span>';
+    b.addEventListener('click', function () { setShot(idx); });
+    ctThumbs.appendChild(b);
+    ctBtns.push(b);
+  });
+
+  function setShot(idx) {
+    ctIdx = (idx + ctShots.length) % ctShots.length;
+    var s = ctShots[ctIdx];
+    ctMainImg.src = s.img;
+    ctMainImg.alt = s.title;
+    ctCapTitle.textContent = s.title;
+    ctCapText.textContent = s.text;
+    ctCounter.textContent = String(ctIdx + 1).padStart(2, '0') + ' / ' + String(ctShots.length).padStart(2, '0');
+    ctBtns.forEach(function (el, k) { el.classList.toggle('on', k === ctIdx); });
+    if (lb.classList.contains('open')) syncLightbox();
+  }
+  document.getElementById('ctPrev').addEventListener('click', function (e) { e.stopPropagation(); setShot(ctIdx - 1); });
+  document.getElementById('ctNext').addEventListener('click', function (e) { e.stopPropagation(); setShot(ctIdx + 1); });
+
+  /* Lightbox */
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lbImg');
+  var lbTitle = document.getElementById('lbTitle');
+  var lbText = document.getElementById('lbText');
+  function syncLightbox() {
+    var s = ctShots[ctIdx];
+    lbImg.src = s.img; lbImg.alt = s.title;
+    lbTitle.textContent = s.title + ' (' + s.tag + ')';
+    lbText.textContent = s.text;
+  }
+  function openLb() { syncLightbox(); lb.classList.add('open'); }
+  function closeLb() { lb.classList.remove('open'); }
+  document.getElementById('ctMainWrap').addEventListener('click', openLb);
+  document.getElementById('ctZoom').addEventListener('click', function (e) { e.stopPropagation(); openLb(); });
+  document.getElementById('lbClose').addEventListener('click', closeLb);
+  document.getElementById('lbPrev').addEventListener('click', function () { setShot(ctIdx - 1); });
+  document.getElementById('lbNext').addEventListener('click', function () { setShot(ctIdx + 1); });
+  lb.addEventListener('click', function (e) { if (e.target === lb) closeLb(); });
+  document.addEventListener('keydown', function (e) {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') closeLb();
+    if (e.key === 'ArrowLeft') setShot(ctIdx - 1);
+    if (e.key === 'ArrowRight') setShot(ctIdx + 1);
+  });
+  setShot(0);
+
+  /* 4. Clown Taxi Code Inspector Tabs */
+  var codeSnippets = {
+    favor: {
+      title: 'Tier-Gated Narrative Resolution',
+      desc: 'Every Clown citizen supports four Favor tiers plus impact-reactive accident comments. When a passenger boards, the dialogue engine resolves the highest unlocked tier automatically—letting writers author full arcs in the Inspector.',
+      pills: ['FavorTier Enum', 'UnityEvent Hooks', 'Impact Interrupts'],
+      code:
+'<span class="k">private</span> <span class="k">string</span>[] <span class="t">SelectLines</span>()\n' +
+'{\n' +
+'    <span class="k">int</span> favor = <span class="t">FavorManager</span>.Instance != <span class="k">null</span>\n' +
+'        ? <span class="t">FavorManager</span>.Instance.CurrentFavor : 0;\n\n' +
+'    <span class="k">if</span> (favor >= 100 &amp;&amp; <span class="t">HasAnyLine</span>(linesAtFavor100)) <span class="k">return</span> linesAtFavor100;\n' +
+'    <span class="k">if</span> (favor >= 50  &amp;&amp; <span class="t">HasAnyLine</span>(linesAtFavor50))  <span class="k">return</span> linesAtFavor50;\n' +
+'    <span class="k">if</span> (favor >= 25  &amp;&amp; <span class="t">HasAnyLine</span>(linesAtFavor25))  <span class="k">return</span> linesAtFavor25;\n' +
+'    <span class="k">return</span> lines;\n' +
+'}'
+    },
+    delivery: {
+      title: 'Pace, Safety & Economy Scoring',
+      desc: 'Deliveries evaluate Manhattan road distance against taxi cruise speed, factoring in CarShop ride-quality upgrades and collision penalties to compute cash payouts, Favor rewards, and a live driving safety score.',
+      pills: ['Pace Curve', 'CarShop Modifiers', 'Safe Disembark'],
+      code:
+'<span class="k">float</span> timeRatio = rideElapsed / <span class="t">Mathf</span>.Max(1f, expectedRideTime);\n' +
+'<span class="k">float</span> timeQuality = timeRatio &lt;= 1f\n' +
+'    ? <span class="t">Mathf</span>.Lerp(1.3f, 1f, <span class="t">Mathf</span>.Clamp01(timeRatio))\n' +
+'    : <span class="t">Mathf</span>.Lerp(1f, 0.35f, <span class="t">Mathf</span>.Clamp01((timeRatio - 1f) / 1.5f));\n\n' +
+'<span class="k">float</span> quality = <span class="t">Mathf</span>.Clamp(\n' +
+'    timeQuality + (shop?.RideQualityBonus ?? 0f) - collisionPenalty,\n' +
+'    0f, 1.5f);\n\n' +
+'account.<span class="t">AwardDeliveryPayment</span>(favorManager.CurrentFavor, quality);\n' +
+'<span class="k">int</span> favorAward = favorManager.<span class="t">AwardDeliveryFavor</span>(quality, shop?.ComfortBonus ?? 0);'
+    },
+    daynight: {
+      title: '24-Hour Shift Clock & Atmosphere',
+      desc: 'Tracks shift hours, driver energy drain, dynamic directional sun/moon lighting, skybox/fog transitions, and voluntary naps or forced end-of-shift sleep—preventing mid-fare softlocks while keeping the city alive.',
+      pills: ['URP Lighting Blend', 'Energy Loop', 'Event Broadcasts'],
+      code:
+'<span class="k">float</span> hours = <span class="t">Time</span>.deltaTime * 18f / (<span class="t">Mathf</span>.Max(1f, realMinutesPerDay) * 60f);\n' +
+'CurrentHour = <span class="t">Mathf</span>.Min(24f, CurrentHour + hours);\n' +
+'Energy = <span class="t">Mathf</span>.Max(0f, Energy - hours * energyDrainPerGameHour);\n' +
+'<span class="t">UpdateLighting</span>();\n\n' +
+'<span class="k">if</span> (CurrentHour >= 24f || Energy &lt;= 0f)\n' +
+'{\n' +
+'    <span class="t">BeginSleep</span>(forced: <span class="k">true</span>);\n' +
+'    <span class="k">return</span>;\n' +
+'}'
+    }
+  };
+  function setCodeTab(key) {
+    var item = codeSnippets[key];
+    document.getElementById('codeTitle').textContent = item.title;
+    document.getElementById('codeDesc').textContent = item.desc;
+    document.getElementById('codePills').innerHTML = item.pills.map(function (p) { return '<span>' + p + '</span>'; }).join('');
+    document.getElementById('codeBlock').innerHTML = item.code;
+    document.querySelectorAll('.code-tab').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-code') === key); });
+  }
+  document.getElementById('codeTabBtns').addEventListener('click', function (e) {
+    var b = e.target.closest('.code-tab'); if (!b) return;
+    setCodeTab(b.getAttribute('data-code'));
+  });
+  setCodeTab('favor');
+
+  /* 5. Interactive Ren'Py Branching Craft Widget */
+  var rpBranches = {
+    a: {
+      flag: 'flag: trust = 1',
+      prose: '“She pauses at the doorway, the crimson ribbon still pressed between the pages. ‘You remembered,’ she says—and for the first time, the corridor feels less like a labyrinth.”',
+      code:
+'<span class="k">menu</span>:\n' +
+'    <span class="s">"Keep the promise—let the scene breathe."</span>:\n' +
+'        $ trust += 1\n' +
+'        <span class="k">jump</span> act_two_confession'
+    },
+    b: {
+      flag: 'flag: skeptic = True',
+      prose: '“Her smile thins by a fraction of an inch. ‘Careful questions keep people alive,’ she replies, closing the ledger before you can read the final name.”',
+      code:
+'<span class="k">menu</span>:\n' +
+'    <span class="s">"Question their motive before stepping inside."</span>:\n' +
+'        $ skeptic = <span class="k">True</span>\n' +
+'        <span class="k">jump</span> act_two_guarded'
+    },
+    c: {
+      flag: 'flag: silent_beats = 1',
+      prose: '“Neither of you speaks. The rain answers instead, tapping against the windowpane until she finally sets the key beside your hand.”',
+      code:
+'<span class="k">menu</span>:\n' +
+'    <span class="s">"Say nothing. Let the silence carry the beat."</span>:\n' +
+'        $ silent_beats += 1\n' +
+'        <span class="k">jump</span> act_two_unspoken'
+    }
+  };
+  function setRp(key) {
+    var d = rpBranches[key];
+    document.getElementById('rpFlag').textContent = d.flag;
+    document.getElementById('rpProse').textContent = d.prose;
+    document.getElementById('rpCode').innerHTML = d.code;
+    document.querySelectorAll('.renpy-choice').forEach(function (b) { b.classList.toggle('picked', b.getAttribute('data-choice') === key); });
+  }
+  document.getElementById('rpChoices').addEventListener('click', function (e) {
+    var b = e.target.closest('.renpy-choice'); if (!b) return;
+    setRp(b.getAttribute('data-choice'));
+  });
+  setRp('a');
+
+  /* 6. Video Scrubber Stages (SPOOK! & Mis.Ters Planet) */
+  document.querySelectorAll('[data-seek]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      var v = document.getElementById('v1');
+      v.currentTime = +a.getAttribute('data-seek');
+      var p = v.play(); if (p && p.catch) p.catch(function () {});
+      v.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  });
+
+  function fmt(t) { t = Math.floor(t); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
+
+  function buildVideoStage(cfg) {
+    var v = document.getElementById(cfg.video), list = document.getElementById(cfg.list), tl = document.getElementById(cfg.tl);
+    var rail = tl.querySelector('.rail'), fill = tl.querySelector('.fill'), head = tl.querySelector('.head');
+    var nameEl = document.getElementById(cfg.name), timeEl = document.getElementById(cfg.time);
+    var items = [], ticks = [], dur = cfg.duration;
+
+    cfg.chapters.forEach(function (c) {
+      var b = document.createElement('button');
+      b.className = 'ch'; b.type = 'button';
+      b.innerHTML = '<img src="' + c.img + '" alt="" loading="lazy"><span><span class="tc-wrap"><span class="tc">' + fmt(c.t) + '</span></span><h3>' + c.title + '</h3><p>' + c.text + '</p></span>';
+      b.addEventListener('click', function () { seek(c.t); });
+      list.appendChild(b); items.push(b);
+
+      var tk = document.createElement('button');
+      tk.className = 'tick'; tk.type = 'button'; tk.title = fmt(c.t) + '  ' + c.title;
+      tk.setAttribute('aria-label', fmt(c.t) + ' ' + c.title);
+      tk.style.left = (c.t / dur * 100) + '%';
+      tk.addEventListener('click', function (e) { e.stopPropagation(); seek(c.t); });
+      tl.appendChild(tk); ticks.push(tk);
+    });
+
+    function seek(t) {
+      v.currentTime = t;
+      var p = v.play(); if (p && p.catch) p.catch(function () {});
+      var r = v.getBoundingClientRect();
+      if (r.top < 70 || r.bottom > window.innerHeight) v.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      update();
+    }
+    function update() {
+      var t = v.currentTime || 0, d = v.duration || dur, cur = -1;
+      for (var k = 0; k < cfg.chapters.length; k++) if (t >= cfg.chapters[k].t - 0.05) cur = k;
+      items.forEach(function (el, k) { el.classList.toggle('on', k === cur); });
+      ticks.forEach(function (el, k) { el.classList.toggle('on', k === cur); });
+      nameEl.textContent = cur >= 0 ? cfg.chapters[cur].title : cfg.intro;
+      timeEl.textContent = fmt(t) + ' / ' + fmt(d);
+      var pct = Math.min(100, t / d * 100);
+      fill.style.width = pct + '%'; head.style.left = pct + '%';
+    }
+    rail.addEventListener('click', function (e) {
+      var r = rail.getBoundingClientRect();
+      v.currentTime = (e.clientX - r.left) / r.width * (v.duration || dur);
+      update();
+    });
+    v.addEventListener('timeupdate', update);
+    v.addEventListener('seeked', update);
+    v.addEventListener('loadedmetadata', update);
+    update();
+  }
+
+  buildVideoStage({
+    video: 'v1', list: 'c1', tl: 'tl1', name: 'n1', time: 't1', duration: 320, intro: 'Opening cutscene',
+    chapters: [
+      { t: 12, img: 'thumbs/s_13.jpg', title: 'Title screen', text: 'Start and Quit buttons leading seamlessly into gameplay.' },
+      { t: 15, img: 'thumbs/s_16.jpg', title: 'Options menu', text: 'Master, music, and SFX volume sliders alongside Credits and Back.' },
+      { t: 18, img: 'thumbs/s_19.jpg', title: 'Controller options', text: 'Full input rebinding for jump, attack, dash, interact, and cling with Reset to Defaults.' },
+      { t: 21, img: 'thumbs/s_22.jpg', title: 'Credits', text: 'Lead Programmer credit covering boss design, game systems, testing, and implementation.' },
+      { t: 30, img: 'thumbs/s_31.jpg', title: 'Cling jump', text: 'Tutorial beat introducing the wall-cling jump built atop the base jump state.' },
+      { t: 35, img: 'thumbs/s_36.jpg', title: 'Attack and enemy hits', text: 'Attack input, hitbox detection, and responsive enemy hit feedback.' },
+      { t: 40, img: 'thumbs/s_41.jpg', title: 'Pickups and doors', text: 'Context-sensitive interact prompts for health pickups and level doors.' },
+      { t: 55, img: 'thumbs/s_56.jpg', title: 'Carriage hazards', text: 'Timed spike bursts across the train carriage with live heart & score updates.' },
+      { t: 95, img: 'thumbs/s_96.jpg', title: 'Boss: The Train Operator', text: 'Dramatic boss reveal cutting to the operator cab as the encounter starts.' },
+      { t: 105, img: 'thumbs/s_106.jpg', title: 'Boss attack patterns', text: 'Sweeping arena-wide arm attacks with readable telegraphing and dodge windows.' },
+      { t: 135, img: 'thumbs/s_136.jpg', title: 'Mid-fight camera shift', text: 'Camera reframes back onto the operator while the ghost returns fire.' },
+      { t: 150, img: 'thumbs/s_151.jpg', title: 'Station platform', text: 'New environment running the same responsive traversal across stairs and ledges.' },
+      { t: 185, img: 'thumbs/s_185.jpg', title: 'Dash traversal', text: 'High-speed ghost dash with luminous trail down a long station corridor.' },
+      { t: 235, img: 'thumbs/s_236.jpg', title: 'The Guide', text: 'Narrative dialogue box transitioning straight into a scripted chase.' },
+      { t: 295, img: 'thumbs/s_301.jpg', title: 'Ending sequence', text: 'Score reaches 5000 and the journey resolves at sunset over the sunflowers.' }
+    ]
+  });
+
+  buildVideoStage({
+    video: 'v2', list: 'c2', tl: 'tl2', name: 'n2', time: 't2', duration: 83.5, intro: 'The planet',
+    chapters: [
+      { t: 3, img: 'thumbs/m_3.jpg', title: 'Walking and turning', text: 'Character traverses the curved planet surface and faces the direction of travel.' },
+      { t: 8, img: 'thumbs/m_8.jpg', title: 'The tower', text: 'Approaching the tower while the crow calls out overhead.' },
+      { t: 10, img: 'thumbs/m_10.jpg', title: 'Flag locked', text: 'Prerequisite flag is unset, so the neighbour politely asks you to return later.' },
+      { t: 15, img: 'thumbs/m_17.jpg', title: 'The shopkeeper', text: 'Meeting the snail shopkeeper sets the quest flag required to advance.' },
+      { t: 22, img: 'thumbs/m_22.jpg', title: 'Flag unlocked', text: 'Same neighbour, new dialogue branch—advancing the story.' },
+      { t: 32, img: 'thumbs/m_32.jpg', title: 'Tower progression', text: 'Updated tower dialogue leading into a smooth fade to the next act.' },
+      { t: 41, img: 'thumbs/m_42.jpg', title: 'The lagoon', text: 'New scene and character unlocked after completing the earlier beats.' },
+      { t: 50, img: 'thumbs/m_51.jpg', title: 'The crowded shop', text: 'Extended multi-line shopkeeper dialogue chain.' },
+      { t: 67, img: 'thumbs/m_70.jpg', title: 'Final conversation', text: 'Closing quest lines play out back at the tower.' },
+      { t: 79, img: 'thumbs/m_80.jpg', title: 'To Be Continued', text: 'Theatrical curtain-call closing card.' }
+    ]
+  });
+})();
+</script>
+</body>
+</html>
